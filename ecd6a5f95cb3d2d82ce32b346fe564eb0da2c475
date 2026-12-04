@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "Q36151079",
+ "email": "149235536+richard81115@users.noreply.github.com",
+ "head": "ecd6a5f95cb3d2d82ce32b346fe564eb0da2c475",
+ "base": "b5adb5300dfe21d2d45175de1a85b338ae1cfca9",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "0c5bd2dec16c4695983d611f442e82005564a0fa8208f1d181e01e2a7d941d8d",
+ "questions": [
+  {
+   "file": "software/programs/quiz-sine/routines.S",
+   "line": 18,
+   "exercise": null,
+   "quote": "    srli t0, a0, 16",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "This logical right shift reads the input binary32 bit pattern from argument register a0 and writes temporary register t0 shifted right by sixteen bits so bit sixteen lands at bit zero for the following andi tie-break mask while keeping a0 intact for rounding. Under the RISC-V calling convention, temporary registers t0 and t1 along with a0 are caller-saved so leaf routine quiz_f32_to_bf16 may clobber them freely without stack spills, while preserving callee-saved registers s0 through s11, the stack pointer sp, and the return address ra before returning the rounded BF16 pattern in a0."
+  },
+  {
+   "file": "software/programs/quiz-sine/routines.S",
+   "line": 21,
+   "exercise": null,
+   "quote": "    addi t1, t1, -1",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "This add-immediate instruction reads temporary register t1 holding 0x8000 from the earlier lui and writes 0x7fff back into t1 to form the BF16 rounding bias before adding t1 into a0. Under the RISC-V calling convention, temporary registers such as t1 and t0 as well as argument register a0 are caller-saved so leaf routine quiz_f32_to_bf16 may modify t1 in place without stack spills, while preserving all callee-saved registers s0 through s11, the stack pointer sp, and the return address ra before returning the result in a0."
+  }
+ ],
+ "answered_at": "2026-12-04T20:47:57+0800"
+}
