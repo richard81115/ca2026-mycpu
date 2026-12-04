@@ -1,0 +1,37 @@
+{
+ "schema": 2,
+ "student": "Q36151079",
+ "email": "149235536+richard81115@users.noreply.github.com",
+ "head": "65dad207bbb40e5d145000fcc1aee8db11068365",
+ "base": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala"
+ ],
+ "change_sha256": "e829a679574fd2adeaf543383e82c68b4c5d1b87ff595da71d31ae19e221f12e",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+   "line": 40,
+   "exercise": "1.8",
+   "quote": "      RdSource.Load -> io.load_value,",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "For memory load instructions, this multiplexer branch selects the extended memory data into value instead of the default io.alu_result.\nBecause WriteBack is purely combinational, this selection matters on the rising clock edge when the load finishes\nwaiting and commits with io.commit and changes asserted, driving both io.reg_wdata and io.retire_value."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 71,
+   "exercise": "1.5",
+   "quote": "    (size === 1.U && offset(0)) || (size === 2.U && offset =/= 0.U)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This combinational check detects unaligned addresses, namely an odd address for a halfword access or a non-word alligned address\nfor a word access, and combines with io.load and io.store to drive io.misaligned. It matters immediately in the current cycle\nbefore issuing any bus transaction, where io.access and io.dmem.req.valid read io.misaligned to block invalid memory requests\nand halt the core."
+  }
+ ],
+ "answered_at": "2026-12-04T15:15:55+0800"
+}
