@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "Q36151079",
+ "email": "149235536+richard81115@users.noreply.github.com",
+ "head": "51c7a2ae08bb4d3ea3b022ab3e8598ed251db975",
+ "base": "ecd6a5f95cb3d2d82ce32b346fe564eb0da2c475",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "software/programs/quiz-nn/routines.S"
+ ],
+ "change_sha256": "2c5b532d11032dd28be48742772824bdf7f35be2993550828801492a9ba922cb",
+ "questions": [
+  {
+   "file": "software/programs/quiz-nn/routines.S",
+   "line": 35,
+   "exercise": null,
+   "quote": "    addi t1, t1, %lo(quiz_states)",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "This add-immediate instruction reads temporary register t1 holding the upper twenty bits of quiz_states from lui and writes the full 32-bit base address of quiz_states back into t1 by adding the low twelve-bit offset before summing t1 with the byte offset in a0. Under the RISC-V calling convention, temporary registers t1 and t0 as well as argument register a0 are caller-saved so leaf routine quiz_slot may clobber them freely without stack spills, while preserving callee-saved registers s0 through s11, the stack pointer sp, and the return address ra before returning the slot address in a0."
+  },
+  {
+   "file": "software/programs/quiz-nn/routines.S",
+   "line": 32,
+   "exercise": null,
+   "quote": "    lui  t1, %hi(quiz_states)",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "This load-upper-immediate instruction places the upper twenty bits of the quiz_states array address into temporary register t1 so the following addi with the low twelve-bit offset reconstructs the full 32-bit RAM base address before adding 130 times i in a0. Deleting this line outright in quiz_slot would retire one fewer instruction and cost one fewer cycle per call on the single-cycle core while returning a wrong address missing the upper RAM bits, whereas synthesizing those upper address bits with shifts instead of lui would take extra instructions and cost more cycles per call."
+  }
+ ],
+ "answered_at": "2026-12-04T21:12:11+0800"
+}
