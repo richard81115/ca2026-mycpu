@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "Q36151079",
+ "email": "149235536+richard81115@users.noreply.github.com",
+ "head": "74d466bf1c6a26acd0ab3df351a474fbd06f09f2",
+ "base": "65dad207bbb40e5d145000fcc1aee8db11068365",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "software/programs/quiz-enc/routines.S"
+ ],
+ "change_sha256": "989b1b23cd3eee3987981e7a3f5132c7bf64498c307f5fd043ed1f552d42f85b",
+ "questions": [
+  {
+   "file": "software/programs/quiz-enc/routines.S",
+   "line": 18,
+   "exercise": null,
+   "quote": "    slli a1, a1, 12",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "This shift instruction reads argument register a1 holding the funct3 field and writes the result back into a1 shifted left by twelve bits so a subsequent bitwise or merges bits fourteen down to twelve into the final instruction word in a0. Under the RISC-V calling convention, argument registers like a1 are caller-saved so quiz_mk_i may overwrite a1 in place without spilling it, while preserving all callee-saved registers s0 through s11, the stack pointer sp, and the return address in ra for ret."
+  },
+  {
+   "file": "software/programs/quiz-enc/routines.S",
+   "line": 81,
+   "exercise": null,
+   "quote": "    slli t1, t1, 20",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "After merging bits ten down to one of the jump offset in t1 with bit eleven placed at bit zero from t2, this shift moves both J-type fields simultaneously into bits thirty down to twenty before merging t1 into the encoded word in a0. Deleting this line outright in quiz_mk_j would execute one fewer instruction and cost one fewer cycle per call on the single-cycle core while producing a broken encoding, whereas shifting t1 and t2 separately instead of sharing this shift would add an instruction and cost one more cycle per call."
+  }
+ ],
+ "answered_at": "2026-12-04T19:32:43+0800"
+}
