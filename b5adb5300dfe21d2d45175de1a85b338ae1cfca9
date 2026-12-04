@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "Q36151079",
+ "email": "149235536+richard81115@users.noreply.github.com",
+ "head": "b5adb5300dfe21d2d45175de1a85b338ae1cfca9",
+ "base": "74d466bf1c6a26acd0ab3df351a474fbd06f09f2",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "software/programs/quiz-arith/routines.S"
+ ],
+ "change_sha256": "24a39193e130a720488eb99576fcaf2fc41053bb2135320b772528598b103211",
+ "questions": [
+  {
+   "file": "software/programs/quiz-arith/routines.S",
+   "line": 17,
+   "exercise": null,
+   "quote": "    bgeu a0, a1, 1f",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "This unsigned branch compares a0 against a1 so quiz_mulu skips the swap when a0 is already at least a1 and otherwise falls through to place the smaller operand in a1 and the larger operand in t0 before the shift-and-add loop. Without this compare-and-swap check, calls where a0 is much smaller than a1 would iterate over all significant bits of the larger multiplier a1 instead of terminating early once min(a0, a1) shifts down to zero, costing many more loop cycles on average despite saving one branch cycle when a1 was already smaller."
+  },
+  {
+   "file": "software/programs/quiz-arith/routines.S",
+   "line": 137,
+   "exercise": null,
+   "quote": "    srli t0, a0, 16",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "This logical right shift reads the input word from argument register a0 and writes its top sixteen bits into temporary register t0 so the following bnez checks whether those upper bits are all zero without destroying a0 beforehand. Under the RISC-V calling convention, temporary registers like t0 and t1 as well as a0 are caller-saved so leaf routine quiz_clz5 may clobber them freely without stack spills, while preserving callee-saved registers s0 through s11, the stack pointer sp, and the return address ra before returning the final count in a0."
+  }
+ ],
+ "answered_at": "2026-12-04T20:25:18+0800"
+}
