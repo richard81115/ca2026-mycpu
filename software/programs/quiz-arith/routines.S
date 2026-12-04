@@ -13,43 +13,148 @@
     .globl quiz_mulu
     .type quiz_mulu, @function
 quiz_mulu:                      # a0 = a * b modulo 2^32, a = a0, b = a1
-    li      a0, 0
+    mv   t0, a0
+    bgeu a0, a1, 1f
+    mv   t0, a1
+    mv   a1, a0
+1:
+    li   a0, 0
+    beqz a1, 4f
+2:
+    andi t1, a1, 1
+    srli a1, a1, 1
+    beqz t1, 3f
+    add  a0, a0, t0
+3:
+    slli t0, t0, 1
+    bnez a1, 2b
+4:
     ret
     .size quiz_mulu, .-quiz_mulu
 
     .globl quiz_qmul15
     .type quiz_qmul15, @function
 quiz_qmul15:                    # a0 = a * b in Q15, rounded, a tie away from zero
-    li      a0, 0
+    xor  t3, a0, a1
+    bgez a0, 1f
+    sub  a0, zero, a0
+1:
+    bgez a1, 2f
+    sub  a1, zero, a1
+2:
+    mv   t0, a0
+    bgeu a0, a1, 3f
+    mv   t0, a1
+    mv   a1, a0
+3:
+    lui  a0, 4
+    beqz a1, 6f
+4:
+    andi t1, a1, 1
+    srli a1, a1, 1
+    beqz t1, 5f
+    add  a0, a0, t0
+5:
+    slli t0, t0, 1
+    bnez a1, 4b
+6:
+    srli a0, a0, 15
+    bgez t3, 7f
+    sub  a0, zero, a0
+7:
     ret
     .size quiz_qmul15, .-quiz_qmul15
 
     .globl quiz_udivmod
     .type quiz_udivmod, @function
 quiz_udivmod:                   # a0 = n / d, a1 = n % d (unsigned, d != 0)
-    li      a0, 0
-    li      a1, 0
+    bltu a0, a1, 4f
+    mv   t2, a0
+    li   a0, 0
+    li   t0, 1
+    bltz a1, 2f
+1:
+    slli t1, a1, 1
+    bltu t2, t1, 2f
+    mv   a1, t1
+    slli t0, t0, 1
+    bgez a1, 1b
+2:
+    bltu t2, a1, 3f
+    sub  t2, t2, a1
+    or   a0, a0, t0
+3:
+    srli t0, t0, 1
+    srli a1, a1, 1
+    bnez t0, 2b
+    mv   a1, t2
+    ret
+4:
+    mv   a1, a0
+    li   a0, 0
     ret
     .size quiz_udivmod, .-quiz_udivmod
 
     .globl quiz_isqrt
     .type quiz_isqrt, @function
 quiz_isqrt:                     # a0 = floor(sqrt(x)), a1 = x - a0 * a0
-    li      a0, 0
-    li      a1, 0
+    mv   a1, a0
+    li   a0, 0
+    beqz a1, 4f
+    lui  t0, 0x40000
+    bgeu a1, t0, 2f
+1:
+    srli t0, t0, 2
+    bltu a1, t0, 1b
+2:
+    add  t1, a0, t0
+    srli a0, a0, 1
+    bltu a1, t1, 3f
+    sub  a1, a1, t1
+    add  a0, a0, t0
+3:
+    srli t0, t0, 2
+    bnez t0, 2b
+4:
     ret
     .size quiz_isqrt, .-quiz_isqrt
 
     .globl quiz_smin
     .type quiz_smin, @function
 quiz_smin:                      # a0 = the smaller of a0 and a1 (signed)
-    li      a0, 0
+    slt t0, a0, a1
+    sub t0, zero, t0
+    xor a0, a0, a1
+    and a0, a0, t0
+    xor a0, a1, a0
     ret
     .size quiz_smin, .-quiz_smin
 
     .globl quiz_clz5
     .type quiz_clz5, @function
 quiz_clz5:                      # a0 = the leading zeros of a0 (a0 != 0)
-    li      a0, 0
+    li   t1, 1
+    srli t0, a0, 16
+    bnez t0, 1f
+    addi t1, t1, 16
+    slli a0, a0, 16
+1:
+    srli t0, a0, 24
+    bnez t0, 2f
+    addi t1, t1, 8
+    slli a0, a0, 8
+2:
+    srli t0, a0, 28
+    bnez t0, 3f
+    addi t1, t1, 4
+    slli a0, a0, 4
+3:
+    srli t0, a0, 30
+    bnez t0, 4f
+    addi t1, t1, 2
+    slli a0, a0, 2
+4:
+    srli a0, a0, 31
+    sub  a0, t1, a0
     ret
     .size quiz_clz5, .-quiz_clz5
