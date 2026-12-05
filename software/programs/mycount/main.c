@@ -76,8 +76,17 @@ int main(void)
 
     uint32_t result = work(10);
 
+
+#ifdef LATE_FREEZE
+    __asm__ volatile(ZICSR_ON
+                     "csrr %0, mcycle\n\t"
+                     "csrw mcountinhibit, %1\n" ZICSR_OFF
+                     : "=&r"(c[0])
+                     : "r"((uint32_t) INHIBIT_ALL));
+#else
     CSRW(mcountinhibit, INHIBIT_ALL);
     c[0] = CSRR(mcycle);
+#endif
     c[1] = CSRR(minstret);
     c[2] = CSRR(mhpmcounter3);
     c[3] = CSRR(mhpmcounter4);
