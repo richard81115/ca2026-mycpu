@@ -1,0 +1,33 @@
+{
+ "schema": 2,
+ "student": "Q36151079",
+ "email": "149235536+richard81115@users.noreply.github.com",
+ "head": "42550830a8df0484e319250ffdaaa952208b7556",
+ "base": "f496df6a6a70c86dfe410a3f629b40c60f930e83",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala"
+ ],
+ "change_sha256": "282614ec65c988d8045b63f66cb78c857de912e7659387ac8227fdefb192ebb8",
+ "questions": [
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+   "line": 418,
+   "exercise": "3.2",
+   "quote": "    mepc             := Cat(io.trap.epc(31, 2), 0.U(2.W))",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "Because this hart has IALIGN equal to 32 without compressed instructions, mepc must keep its low two bits zero. Concatenating io.trap.epc(31, 2) with 0.U(2.W) enforces that invariant structurally, matching CSR writes to mepc. Assigning io.trap.epc directly would allow unaligned low bits to latch if a caller violated alignment, making io.mret.pc misaligned on mret. Writing 0.U without the explicit 2.W width would produce a 31-bit result shifted right by one bit, corrupting the saved return address."
+  },
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+   "line": 316,
+   "exercise": "3.8",
+   "quote": "    exception.bits := MuxCase(",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "Consider a failed instruction fetch at pc 0x00000000 where imem returns error with data 0x00000000, so both c.fetch_fault and c.illegal are high simultaneously. Because MuxCase checks entries in priority order, c.fetch_fault wins and produces cause Trap.InstAccessFault (1) with tval equal to c.pc instead of Trap.Illegal (2). If the priority order or cause mapping is wrong, T3TrapSpec fails when checking mcause and mtval on synchronous exceptions, and CoSimSpec fails on a trap retire record mismatch against IssCsr."
+  }
+ ],
+ "answered_at": "2026-12-05T22:21:20+0800"
+}
