@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "Q36151079",
+ "email": "149235536+richard81115@users.noreply.github.com",
+ "head": "f496df6a6a70c86dfe410a3f629b40c60f930e83",
+ "base": "51c7a2ae08bb4d3ea3b022ab3e8598ed251db975",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala"
+ ],
+ "change_sha256": "da5437884cdbc518bc150aa96f66af7c1d45ffd40884d61256c45e0cef262fd3",
+ "questions": [
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+   "line": 177,
+   "exercise": "2.3",
+   "quote": "    if (twoCycle) {",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "Because twoCycle is a Scala Boolean elaboration parameter derived from latency rather than a runtime hardware Bool, Scala if selects which datapath gets emitted at elaboration time. In the 34-cycle build, commit_phase, trial_fits, and trial_difference are never instantiated into active logic, so firtool removes them cleanly. Using Chisel when(twoCycle.B) instead would elaborate both branches, adding dead multiplexers and register assignments to remainder, quotient, and count, which wastes hardware and can trigger unused-signal lint warnings."
+  },
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala",
+   "line": 43,
+   "exercise": "2.2",
+   "quote": "    val bSigned = io.op === MulOp.Mulh",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line determines whether operand io.b is interpreted as a signed two's-complement integer or an unsigned integer when extending it to 33 bits for the shared signed multiplier. Among the four M-extension multiplications, only MulOp.Mulh treats io.b as signed, while Mulhsu and Mulhu treat it as unsigned and Mul only returns the low 32 bits. Because Multiplier is a purely combinational RawModule, bSigned matters in the single clock cycle in which the multiply instruction executes and writes back. The signal bExt reads bSigned directly to compute its top bit before forming product."
+  }
+ ],
+ "answered_at": "2026-12-05T13:47:58+0800"
+}
