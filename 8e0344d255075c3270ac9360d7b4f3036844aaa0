@@ -1,0 +1,36 @@
+{
+ "schema": 2,
+ "student": "Q36151079",
+ "email": "149235536+richard81115@users.noreply.github.com",
+ "head": "8e0344d255075c3270ac9360d7b4f3036844aaa0",
+ "base": "42550830a8df0484e319250ffdaaa952208b7556",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala"
+ ],
+ "change_sha256": "cbd60ff10f7759f49af9e14c3f1bd1c05ad1fde2b18ecdc18d3a1d7c86f2dc6b",
+ "questions": [
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+   "line": 95,
+   "exercise": "4.8",
+   "quote": "    expected_pc := io.redirect.bits",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "When io.redirect.valid is high with io.redirect.bits equal to 0x80000100 (for example, on a taken branch, jump, or trap), this line updates the register expected_pc to 0x80000100 on the next clock edge. That value then tags queue.io.enq.bits.pc when the target instruction's response arrives with keep high, and drives io.expected_pc for oldest_pc if an interrupt occurs before the queue refills. If this line is wrong, expected_pc keeps the stale sequential address, so LatencySpec and RiscvTestsSpec fail on the first redirect with a retire PC mismatch against the golden model."
+  },
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+   "line": 388,
+   "exercise": "4.6",
+   "quote": "  mem_waiting    := mem.valid && !take_interrupt && !completes",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line decides whether the instruction in MEM has already passed its interrupt check and must remain in MEM waiting for a data-memory response or a WFI wake event. Because mem_waiting is a register, the value assigned at the clock edge matters in the next clock cycle and in every subsequent cycle until completes rises. In those cycles, take_interrupt reads !mem_waiting to prevent an interrupt from preempting an in-flight memory access or a waking WFI, and record.mip uses mem_waiting to select the saved mem_mip."
+  }
+ ],
+ "answered_at": "2026-12-06T16:09:25+0800"
+}
