@@ -100,8 +100,8 @@ class MemoryAccess extends Module {
     )
   )
 
-  io.access         := io.enable && (io.load || io.store) && !io.misaligned
-  io.dmem.req.valid := io.access
+  io.access         := (io.load || io.store) && !io.misaligned
+  io.dmem.req.valid := io.enable && io.access
   io.done           := !io.access || io.dmem.resp.valid
   io.access_data    := Mux(io.store, io.store_data, read_bytes) & mask
 
