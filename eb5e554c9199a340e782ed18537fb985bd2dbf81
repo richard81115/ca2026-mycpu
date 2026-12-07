@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "Q36151079",
+ "email": "149235536+richard81115@users.noreply.github.com",
+ "head": "eb5e554c9199a340e782ed18537fb985bd2dbf81",
+ "base": "8e0344d255075c3270ac9360d7b4f3036844aaa0",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala"
+ ],
+ "change_sha256": "7cee6614dc7b8e444cd34a37fc52826f48d47f217d8e0ff538cdd42aabd01ee7",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Vga.scala",
+   "line": 270,
+   "exercise": "5.8",
+   "quote": "  when(vblank_start && swap_pending) {",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "This branch tests vblank_start && swap_pending rather than vblank_start && (swap_pending || swap_req) because only a previously remembered request may swap buffers at vblank_start. A CTRL.swap write arriving in the vblank_start cycle itself must stay pending until the next frame, which is why this branch assigns swap_pending := swap_req. Including swap_req in the condition would toggle front and increment swap_count immediately on a same-cycle write, while putting swap_req first in the when-elsewhen chain would block a pending swap from firing when both occur together."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+   "line": 138,
+   "exercise": "5.1",
+   "quote": "  io.core.resp.bits.error := resp =/= Axi4Lite.Resp.Okay.U(Axi4Lite.respBits.W)",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "When an outstanding read to an unmapped address completes with is_write false and io.axi.r.bits.resp equal to Axi4Lite.Resp.DecErr (3), resp is 3, so this line drives io.core.resp.bits.error to true. The same holds when a write to the boot ROM returns Axi4Lite.Resp.SlvErr (2) on io.axi.b.bits.resp. If this line is wrong, such as tying error low or checking only SlvErr, Axi4LiteMasterSpec fails with an unexpected error flag of false, and SocSpec and BootSpec fail because the core misses the access-fault trap."
+  }
+ ],
+ "answered_at": "2026-12-07T21:53:48+0800"
+}
