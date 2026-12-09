@@ -3,29 +3,30 @@
  "student": "Q36151079",
  "email": "149235536+richard81115@users.noreply.github.com",
  "head": "464384c82fb0a000923fbbfdda4e24ff3ea99217",
- "base": "898c476f7a9f5d21674455b41adf69a8cea1b1b9",
+ "base": "eb5e554c9199a340e782ed18537fb985bd2dbf81",
  "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
  "files": [
-  "software/programs/quiz-arith/routines.S"
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S"
  ],
- "change_sha256": "75e70fedb9929ac16868e0e2102fbf532ca33f333507377f87b116b220e9721e",
+ "change_sha256": "f335d5b4c480a932494cc990968c5db074223fef0cc19d997d5fbf09b850da97",
  "questions": [
   {
    "file": "software/programs/quiz-arith/routines.S",
-   "line": 137,
+   "line": 139,
    "exercise": null,
-   "quote": "    srli t3, a0, 24",
-   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
-   "answer": "This logical right shift reads input argument register a0 (x10) and writes temporary register t3 (x28) with the most significant byte of the incoming value. Under the RISC-V ILP32 ABI, t3 is caller-saved, so a leaf function can modify it freely without spilling anything onto the stack. Meanwhile, the function must leave callee-saved registers s0 through s11, sp, and ra untouched, and place the final leading-zero count back into a0 before returning."
+   "quote": "    beqz t0, .Lclz_lo16",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "This conditional branch tests register t0, holding the upper halfword of the argument, and jumps to the lower-half path whenever those top sixteen bits are zero so the routine can inspect bytes one and zero instead. Removing it breaks inputs below 65536, while costing fewer cycles overall: single-cycle, Forward, and EarlyBranch save one instruction on upper-half inputs, and lower-half inputs avoid the taken-branch flush (one bubble on EarlyBranch, two on Forward and Stall) plus the extra shift. On Stall, upper-half inputs break even because add moves closer to la and gains one hazard bubble."
   },
   {
    "file": "software/programs/quiz-arith/routines.S",
-   "line": 138,
+   "line": 140,
    "exercise": null,
-   "quote": "    la   t2, .Lclz_lut",
-   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
-   "answer": "This pseudo-instruction expands into auipc and addi to load the 32-bit PC-relative base address of the 256-byte leading-zero lookup table into register t2, letting later add and lbu operations index directly by the highest nonzero byte. Removing it breaks the table pointer, though dropping those two operations would take fewer cycles per invocation: two fewer on single-cycle, Forward, and EarlyBranch cores, and three fewer on Stall (saving two instructions plus two auipc-to-addi stalls while adding one hazard bubble before checking t0)."
+   "quote": "    beqz t3, .Lclz_b2",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "Expanding to beq t3, zero, .Lclz_b2, this conditional branch reads temporary register t3 (x28, holding the highest byte) and hardwired zero (x0), and writes no integer register; it only updates the program counter when t3 is zero. Under the RISC-V ILP32 ABI, t0, t2, and t3 are caller-saved temporaries, so this leaf function can use them freely without stack spills, while preserving callee-saved s0 through s11, sp, and ra on both paths and returning the count in a0."
   }
  ],
- "answered_at": "2026-12-09T14:29:32+0800"
+ "answered_at": "2026-12-09T14:32:49+0800"
 }
