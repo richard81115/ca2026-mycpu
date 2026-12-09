@@ -16,8 +16,8 @@
    "exercise": null,
    "quote": "    slli a2, a2, 12",
    "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
-   "answer": "In RV32I U-type encoding, imm20 occupies bits [31:12], so slli a2, a2, 12 positions a2 and clears bits [11:0] before or a0, a0, a2 merges it with opcode and rd; omitting it breaks the encoding. Without it, one call would take 1 fewer cycle on T1, Forward, and EarlyBranch (one fewer instruction), but the same cycles on Stall: removing this instruction shrinks the distance between slli a1, a1, 7 and or a0, a0, a1 from 2 to 1, adding 1 stall cycle that cancels the 1 instruction saved."
+   "answer": "Inside quiz_mk_u, slli shifts register a2 left by twelve places so the twenty-bit immediate occupies the upper twenty bits before combining into a0 with opcode and destination bits to form a valid lui or auipc word. Dropping this shift executes one fewer instruction, costing fewer cycles (one cycle saved) per invocation on single-cycle, Forward, and EarlyBranch cores. On Stall, however, removing the middle shift brings register a1 closer to its consumer, introducing an extra data-hazard bubble that offsets the saved cycle."
   }
  ],
- "answered_at": "2026-12-09T13:51:54+0800"
+ "answered_at": "2026-12-09T13:54:36+0800"
 }
