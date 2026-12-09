@@ -18,9 +18,9 @@ quiz_mk_i:                      # a0 = opcode, a1 = funct3, a2 = rd, a3 = rs1, a
     slli a1, a1, 12
     slli a2, a2, 7
     or   a0, a0, a4
-    or   a0, a0, a3
-    or   a0, a0, a1
+    or   a3, a3, a1
     or   a0, a0, a2
+    or   a0, a0, a3
     ret
     .size quiz_mk_i, .-quiz_mk_i
 
@@ -86,8 +86,8 @@ mk_j:
     .globl quiz_mk_u
     .type quiz_mk_u, @function
 quiz_mk_u:                      # a0 = opcode (lui 0x37, auipc 0x17), a1 = rd, a2 = imm20
-    slli a2, a2, 12
     slli a1, a1, 7
+    slli a2, a2, 12
     or   a0, a0, a1
     or   a0, a0, a2
     ret
