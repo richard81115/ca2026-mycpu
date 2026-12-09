@@ -1,0 +1,23 @@
+{
+ "schema": 2,
+ "student": "Q36151079",
+ "email": "149235536+richard81115@users.noreply.github.com",
+ "head": "898c476f7a9f5d21674455b41adf69a8cea1b1b9",
+ "base": "eb5e554c9199a340e782ed18537fb985bd2dbf81",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "software/programs/quiz-enc/routines.S"
+ ],
+ "change_sha256": "35e2c21c5d3c23c1b07944cbbd01a24e2562c6a0a0e85324759e52230a1ff91e",
+ "questions": [
+  {
+   "file": "software/programs/quiz-enc/routines.S",
+   "line": 90,
+   "exercise": null,
+   "quote": "    slli a2, a2, 12",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "In RV32I U-type encoding, imm20 occupies bits [31:12], so slli a2, a2, 12 positions a2 and clears bits [11:0] before or a0, a0, a2 merges it with opcode and rd; omitting it breaks the encoding. Without it, one call would take 1 fewer cycle on T1, Forward, and EarlyBranch (one fewer instruction), but the same cycles on Stall: removing this instruction shrinks the distance between slli a1, a1, 7 and or a0, a0, a1 from 2 to 1, adding 1 stall cycle that cancels the 1 instruction saved."
+  }
+ ],
+ "answered_at": "2026-12-09T13:51:54+0800"
+}
