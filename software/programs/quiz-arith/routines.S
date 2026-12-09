@@ -130,31 +130,48 @@ quiz_smin:                      # a0 = the smaller of a0 and a1 (signed)
     ret
     .size quiz_smin, .-quiz_smin
 
-    .globl quiz_clz5
+.globl quiz_clz5
     .type quiz_clz5, @function
-quiz_clz5:                      # a0 = the leading zeros of a0 (a0 != 0)
-    li   t1, 1
+quiz_clz5:                      # a0 = x (uint32_t), returns clz(x) in a0 (32 if x == 0)
     srli t0, a0, 16
-    bnez t0, 1f
-    addi t1, t1, 16
-    slli a0, a0, 16
-1:
-    srli t0, a0, 24
-    bnez t0, 2f
-    addi t1, t1, 8
-    slli a0, a0, 8
-2:
-    srli t0, a0, 28
-    bnez t0, 3f
-    addi t1, t1, 4
-    slli a0, a0, 4
-3:
-    srli t0, a0, 30
-    bnez t0, 4f
-    addi t1, t1, 2
-    slli a0, a0, 2
-4:
-    srli a0, a0, 31
-    sub  a0, t1, a0
+    srli t3, a0, 24
+    la   t2, .Lclz_lut
+    beqz t0, .Lclz_lo16
+    beqz t3, .Lclz_b2
+    add  t2, t2, t3
+    lbu  a0, 0(t2)
+    ret
+
+.Lclz_b2:
+    add  t2, t2, t0
+    lbu  t0, 0(t2)
+    addi a0, t0, 8
+    ret
+
+.Lclz_lo16:
+    srli t0, a0, 8
+    bnez t0, .Lclz_b1
+    add  t2, t2, a0
+    lbu  t0, 0(t2)
+    addi a0, t0, 24
+    ret
+
+.Lclz_b1:
+    add  t2, t2, t0
+    lbu  t0, 0(t2)
+    addi a0, t0, 16
     ret
     .size quiz_clz5, .-quiz_clz5
+
+    .section .rodata
+.Lclz_lut:
+    .fill 1, 1, 8
+    .fill 1, 1, 7
+    .fill 2, 1, 6
+    .fill 4, 1, 5
+    .fill 8, 1, 4
+    .fill 16, 1, 3
+    .fill 32, 1, 2
+    .fill 64, 1, 1
+    .fill 128, 1, 0
+    .text
