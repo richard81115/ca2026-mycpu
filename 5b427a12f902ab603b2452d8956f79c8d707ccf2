@@ -1,0 +1,57 @@
+{
+ "schema": 2,
+ "student": "Q36151079",
+ "email": "149235536+richard81115@users.noreply.github.com",
+ "head": "5b427a12f902ab603b2452d8956f79c8d707ccf2",
+ "base": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "upstream": "cd96c47875a0547f0e6bc21712b5e66333d60d4a",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala",
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "aea84da65c8eeb4131421c56b5000964070084fc636bea152a2c3f5cd2457fda",
+ "questions": [
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+   "line": 216,
+   "exercise": "4.2",
+   "quote": "  val id_from_mem = if (early) mem_fwd else no_result",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "On the EarlyBranch variant (early = true), consider a distance-2 ALU-to-branch sequence such as add a1, t1, t1; nop; beq a1, zero, target when add is in MEM and beq is in ID. Here mem_fwd is valid with rd = a1 and the newly computed ALU value (for example, 0), while regs.io.rs1Data still holds the stale register value. This line sets id_from_mem to mem_fwd instead of no_result, so forwarded(d.rs1, regs.io.rs1Data, id_from_mem) produces mem_fwd.bits.value (0) for id_rs1, letting ID resolve the branch with the up-to-date operand. If this line is wrong (for example, always no_result), HazardSpec, RiscvTestsSpec, and CoSimSpec fail on the EarlyBranch variant: HazardUnit does not stall a distance-2 ALU-to-branch or ALU-to-JALR dependency, so ID evaluates the branch or JALR with the stale register value and trips the \"EX and ID decide a branch differently\" assertion in CPU.scala (or redirects to the wrong PC and mismatches the golden model)."
+  },
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+   "line": 173,
+   "exercise": "2.1",
+   "quote": "    val rows: Seq[(Kind.Type, ControlRow)] = Seq(",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line begins the Scala lookup sequence in Decode.fromBootcamp that maps each of the nine bootcamp Kind values (Alu, Load, Store, Branch, Jal, Jalr, Fence, Ecall, Ebreak) to its T2 ControlRow. It decides, for every RV32I instruction translated from riscv.DecodeRows.table, which control flags (load, store, branch, jal, jalr, ecall, ebreak), register write enable (rdWrite), and write-back source (rdSource) are placed into the DecodeTable alongside the inherited ALU fields. First, its contents matter at Chisel elaboration time when Decode.rv32i invokes fromBootcamp to build the combinational decode table (and decoder.qmc synthesizes it into gates); a missing or duplicate Kind throws an exception at elaboration. At runtime, the synthesized control outputs matter in every clock cycle in which the core decodes an RV32I instruction (the execution cycle in the single-cycle T2/T3 cores, or the ID stage cycle in the T4/T5 pipeline), steering Execute, MemoryAccess, and WriteBack for that instruction. Concrete hardware signals that read the logic generated from rows are the fields of ctrl (ControlSignals) in Decode.controls(out), such as ctrl.rd_write, ctrl.rd_source, ctrl.load, and ctrl.jal, which feed InstructionDecode's outputs (for example, io.decoded.rd_write and io.m.rd_source)."
+  }
+ ],
+ "answered_at": "2026-12-17T20:47:47+0800"
+}
